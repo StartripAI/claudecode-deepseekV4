@@ -1,0 +1,33 @@
+{
+  "LOG": false,
+  "HOST": "127.0.0.1",
+  "PORT": 3456,
+  "APIKEY": "",
+  "transformers": [
+    {
+      "path": "__HOME__/.claude-code-router/plugins/ds-thinking-fix.js"
+    }
+  ],
+  "Providers": [
+    {
+      "name": "deepseek",
+      "api_base_url": "https://api.deepseek.com/chat/completions",
+      "api_key": "__DEEPSEEK_API_KEY__",
+      "models": [
+        "deepseek-v4-pro",
+        "deepseek-v4-flash"
+      ],
+      "transformer": {
+        "use": ["deepseek", "ds-thinking-fix"]
+      }
+    }
+  ],
+  "Router": {
+    "default": "deepseek,deepseek-v4-pro",
+    "background": "deepseek,deepseek-v4-flash",
+    "think": "deepseek,deepseek-v4-pro",
+    "longContext": "deepseek,deepseek-v4-pro",
+    "longContextThreshold": 60000,
+    "webSearch": "deepseek,deepseek-v4-pro"
+  }
+}

@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint:
+    name: shellcheck + node syntax
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install shellcheck
+        run: sudo apt-get update && sudo apt-get install -y shellcheck
+
+      - name: shellcheck install.sh / uninstall.sh / tests/*.sh
+        run: |
+          shellcheck install.sh uninstall.sh
+          shellcheck tests/*.sh
+
+      - name: node --check on plugin
+        run: |
+          node --version
+          node --check plugins/ds-thinking-fix.js
+
+  smoke-test:
+    name: install.sh dry-run (no live API)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Run install.sh in CI mode
+        env:
+          DEEPSEEK_API_KEY: sk-FAKE-CI-KEY-NOT-USED
+          CC_DS_PREFIX: ${{ runner.temp }}/.ccr-test
+          CC_DS_NO_SHELL_RC: '1'
+          CC_DS_NO_SMOKE: '1'
+        run: |
+          bash install.sh
+          test -f "$CC_DS_PREFIX/plugins/ds-thinking-fix.js" || { echo "plugin missing"; exit 1; }
+          test -f "$CC_DS_PREFIX/cc-ds.settings.json" || { echo "settings missing"; exit 1; }
+          test -f "$CC_DS_PREFIX/config.json" || { echo "config missing"; exit 1; }
+          grep -q '"ds-thinking-fix"' "$CC_DS_PREFIX/config.json"
+          # Idempotency: re-run shouldn't error and shouldn't duplicate anything.
+          bash install.sh
+          grep -c "ds-thinking-fix" "$CC_DS_PREFIX/config.json"
+
+      - name: tests/smoke.sh
+        env:
+          CC_DS_PREFIX: ${{ runner.temp }}/.ccr-test
+        run: bash tests/smoke.sh

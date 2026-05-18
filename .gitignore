@@ -1,0 +1,22 @@
+# Local backups created by install.sh
+*.bak.*
+*.bak
+
+# Local sandboxes used to test install.sh
+sandbox/
+.sandbox/
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Editor junk
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Per-user secrets — never commit these
+.env
+.env.local
+**/config.json.local
