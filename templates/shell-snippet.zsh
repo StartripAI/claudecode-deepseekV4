@@ -16,11 +16,14 @@ claude() {
   # NB: do NOT also set ANTHROPIC_API_KEY here — CC warns "Auth conflict"
   # when both apiKeyHelper and ANTHROPIC_API_KEY are set, then falls back
   # to keychain/OAuth (which silently routes around CCR back to Anthropic).
+  # --effort max forces highest thinking effort by default; remove if you
+  # prefer adaptive (or pass --effort low/medium/high per-call to override).
   ANTHROPIC_BASE_URL="http://127.0.0.1:3456" \
   DISABLE_TELEMETRY=true \
   DISABLE_COST_WARNINGS=true \
   API_TIMEOUT_MS=600000 \
   NO_PROXY="127.0.0.1" \
-  command claude --settings "$HOME/.claude-code-router/cc-ds.settings.json" "$@"
+  CLAUDE_EFFORT=max \
+  command claude --effort max --settings "$HOME/.claude-code-router/cc-ds.settings.json" "$@"
 }
 # <<< claudecode-deepseekV4 <<<
