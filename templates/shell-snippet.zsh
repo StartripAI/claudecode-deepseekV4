@@ -13,8 +13,10 @@ claude() {
   # CC ≥ 2.1.x ignores ANTHROPIC_BASE_URL when OAuth/keychain creds exist.
   # The --settings file's apiKeyHelper+anthropicBaseUrl bypasses keychain
   # without disabling hooks/LSP/plugins/CLAUDE.md (which --bare would).
+  # NB: do NOT also set ANTHROPIC_API_KEY here — CC warns "Auth conflict"
+  # when both apiKeyHelper and ANTHROPIC_API_KEY are set, then falls back
+  # to keychain/OAuth (which silently routes around CCR back to Anthropic).
   ANTHROPIC_BASE_URL="http://127.0.0.1:3456" \
-  ANTHROPIC_API_KEY="ds-via-ccr" \
   DISABLE_TELEMETRY=true \
   DISABLE_COST_WARNINGS=true \
   API_TIMEOUT_MS=600000 \

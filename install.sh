@@ -233,8 +233,10 @@ claude() {
     ccr start >/dev/null 2>&1 &
     sleep 2
   fi
+  # NB: do NOT also set ANTHROPIC_API_KEY here — CC warns "Auth conflict"
+  # when both apiKeyHelper and ANTHROPIC_API_KEY are set, then falls back
+  # to keychain/OAuth (which silently routes around CCR back to Anthropic).
   ANTHROPIC_BASE_URL="http://127.0.0.1:3456" \
-  ANTHROPIC_API_KEY="ds-via-ccr" \
   DISABLE_TELEMETRY=true \
   DISABLE_COST_WARNINGS=true \
   API_TIMEOUT_MS=600000 \
@@ -278,7 +280,6 @@ else
     log "smoke testing: 1+1 via DS V4-Pro…"
     SMOKE_OUT="$(
         ANTHROPIC_BASE_URL="http://127.0.0.1:3456" \
-        ANTHROPIC_API_KEY="ds-via-ccr" \
         DISABLE_TELEMETRY=true \
         NO_PROXY="127.0.0.1" \
         command claude --settings "$SETTINGS_PATH" --print "回答一个字: 1+1=?" 2>&1 || true
